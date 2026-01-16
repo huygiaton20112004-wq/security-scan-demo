@@ -1,0 +1,33 @@
+name: security-scan
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Vulnerability scan (Grype via Anchore)
+        uses: anchore/scan-action@v3
+        with:
+          path: "."
+          fail-build: true
+          severity-cutoff: high
+          output-format: table
+
+      - name: Install ClamAV
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clamav clamav-freshclam
+
+      - name: Update virus definitions
+        run: |
+          sudo freshclam
+
+      - name: Scan workspace (ClamAV)
+        run: |
+          clamscan --infected --recursive --no-summary .
