@@ -23,10 +23,14 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y clamav clamav-freshclam
+          # Stop background updater to avoid log lock on GitHub runner
+          sudo systemctl stop clamav-freshclam || true
+          sudo pkill freshclam || true
 
       - name: Update virus definitions
         run: |
-          sudo freshclam
+          # Print to stdout instead of writing locked log file
+          sudo freshclam --stdout --verbose
 
       - name: Scan workspace (ClamAV)
         run: |
